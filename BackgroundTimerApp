@@ -1,0 +1,61 @@
+import javax.swing.*;
+import java.awt.*;
+
+public class BackgroundTimerApp extends JFrame {
+
+    private JLabel label;
+
+    public BackgroundTimerApp() {
+        setTitle("Background Timer");
+        setSize(300, 150);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        label = new JLabel("Таймер: 10 секунди", SwingConstants.CENTER);
+        label.setFont(new Font("Arial", Font.BOLD, 18));
+        add(label);
+
+        startTimer();
+    }
+
+    private void startTimer() {
+        final int START_TIME = 10;
+
+        Thread timerThread = new Thread(() -> {
+            int timeLeft = START_TIME;
+
+            while (timeLeft > 0) {
+                int current = timeLeft;
+
+                SwingUtilities.invokeLater(() ->
+                        label.setText("Остава: " + current + " сек")
+                );
+
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException ignored) {}
+
+                timeLeft--;
+            }
+
+            SwingUtilities.invokeLater(() -> {
+                label.setText("0");
+                JOptionPane.showMessageDialog(
+                        this,
+                        "⏰ Времето изтече!",
+                        "Таймер",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+            });
+        });
+
+        timerThread.setDaemon(true);
+        timerThread.start();
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            new BackgroundTimerApp().setVisible(true);
+        });
+    }
+}
